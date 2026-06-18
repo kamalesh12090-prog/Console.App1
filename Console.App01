@@ -1,0 +1,138 @@
+﻿using System;
+
+namespace PaymentProcessingSystem
+{
+    // 1. Interface declaring the contract every payment method must follow
+    public interface IPayment
+    {
+        void ProcessPayment();
+        void GenerateReceipt();
+    }
+
+    // 2. Credit Card implementation
+    public class CreditCardPayment : IPayment
+    {
+        private string cardHolderName;
+        private string cardNumber;
+        private double amount;
+        private string transactionId;
+
+        public CreditCardPayment(string cardHolderName, string cardNumber, double amount)
+        {
+            this.cardHolderName = cardHolderName;
+            this.cardNumber = cardNumber;
+            this.amount = amount;
+        }
+
+        public void ProcessPayment()
+        {
+            transactionId = "CC" + new Random().Next(100000, 999999);
+            string maskedCard = "**** **** **** " + cardNumber.Substring(cardNumber.Length - 4);
+            Console.WriteLine($"\n[Credit Card] Processing payment of ₹{amount} for {cardHolderName}");
+            Console.WriteLine($"Card Used: {maskedCard}");
+            Console.WriteLine("Payment Status: SUCCESS");
+        }
+
+        public void GenerateReceipt()
+        {
+            Console.WriteLine("---- Credit Card Receipt ----");
+            Console.WriteLine($"Transaction ID : {transactionId}");
+            Console.WriteLine($"Cardholder     : {cardHolderName}");
+            Console.WriteLine($"Amount Paid    : ₹{amount}");
+            Console.WriteLine($"Payment Mode   : Credit Card");
+        }
+    }
+
+    // 3. UPI implementation
+    public class UPIPayment : IPayment
+    {
+        private string upiId;
+        private double amount;
+        private string transactionId;
+
+        public UPIPayment(string upiId, double amount)
+        {
+            this.upiId = upiId;
+            this.amount = amount;
+        }
+
+        public void ProcessPayment()
+        {
+            transactionId = "UPI" + new Random().Next(100000, 999999);
+            Console.WriteLine($"\n[UPI] Processing payment of ₹{amount} via {upiId}");
+            Console.WriteLine("Payment Status: SUCCESS");
+        }
+
+        public void GenerateReceipt()
+        {
+            Console.WriteLine("---- UPI Payment Receipt ----");
+            Console.WriteLine($"Transaction ID : {transactionId}");
+            Console.WriteLine($"UPI ID         : {upiId}");
+            Console.WriteLine($"Amount Paid    : ₹{amount}");
+            Console.WriteLine($"Payment Mode   : UPI");
+        }
+    }
+
+    // 4. Net Banking implementation
+    public class NetBankingPayment : IPayment
+    {
+        private string bankName;
+        private string accountNumber;
+        private double amount;
+        private string transactionId;
+
+        public NetBankingPayment(string bankName, string accountNumber, double amount)
+        {
+            this.bankName = bankName;
+            this.accountNumber = accountNumber;
+            this.amount = amount;
+        }
+
+        public void ProcessPayment()
+        {
+            transactionId = "NB" + new Random().Next(100000, 999999);
+            string maskedAccount = "XXXXXX" + accountNumber.Substring(accountNumber.Length - 4);
+            Console.WriteLine($"\n[Net Banking] Processing payment of ₹{amount} via {bankName}");
+            Console.WriteLine($"Account Used: {maskedAccount}");
+            Console.WriteLine("Payment Status: SUCCESS");
+        }
+
+        public void GenerateReceipt()
+        {
+            Console.WriteLine("---- Net Banking Receipt ----");
+            Console.WriteLine($"Transaction ID : {transactionId}");
+            Console.WriteLine($"Bank Name      : {bankName}");
+            Console.WriteLine($"Amount Paid    : ₹{amount}");
+            Console.WriteLine($"Payment Mode   : Net Banking");
+        }
+    }
+
+    // 5, 6 & 7. Demonstrate interface-based (runtime) polymorphism
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            // Objects of different classes, all referenced through IPayment
+            IPayment[] payments = new IPayment[]
+            {
+                new CreditCardPayment("Rahul Sharma", "4111222233334444", 2500.00),
+                new UPIPayment("rahul@upi", 750.50),
+                new NetBankingPayment("State Bank of India", "987654321012", 12000.00)
+            };
+
+            Console.WriteLine("=========================================");
+            Console.WriteLine("      PAYMENT PROCESSING SYSTEM");
+            Console.WriteLine("=========================================");
+
+            // At compile time the reference type is IPayment for all of them,
+            // but at runtime the correct overridden method is invoked
+            // depending on the actual object type — this is runtime polymorphism.
+            foreach (IPayment payment in payments)
+            {
+                payment.ProcessPayment();
+                payment.GenerateReceipt();
+                Console.WriteLine("=========================================");
+            }
+        }
+    }
+}
